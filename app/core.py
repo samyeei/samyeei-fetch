@@ -14,14 +14,11 @@ Q = HOME / "queue"
 BASE = os.getenv("TRANSMISSION_LIBRARY_DIR", "").rstrip("/")
 APP = Path("/jav")
 NODE = "node"
-API = os.getenv("AI_BASE_URL", "").rstrip("/") + "/chat/completions"
 URL = os.getenv("TRANSMISSION_URL", "")
 AV = os.getenv("ENABLE_MISSAV", "false").lower() == "true"
 config = dict(
     token=os.getenv("BOT_TOKEN", ""),
     owner=int(os.getenv("TELEGRAM_USER_ID") or 0),
-    key=os.getenv("AI_API_KEY", ""),
-    model=os.getenv("AI_MODEL", ""),
     transmission=(
         os.getenv("TRANSMISSION_USERNAME", ""),
         os.getenv("TRANSMISSION_PASSWORD", ""),

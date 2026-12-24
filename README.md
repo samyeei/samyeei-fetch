@@ -9,10 +9,10 @@
 
 ## 让 AI Agent 一句话安装
 
-把下面这句话复制给能操作你 NAS 的 Codex、Claude Code 等 AI Agent。
+把下面这句话复制给任意有权操作你 NAS 的 AI Agent。安装工具和机器人使用的 AI 助手可以分别选择，之后也能独立更换。
 
 ```text
-请按 https://github.com/samyeei/samyeei-fetch 的 README 在我的 NAS 上用 Docker Compose 部署，保留已有配置和数据，引导我在本机填写缺失的凭据，不要在聊天中索要或显示密钥，启动后验证 Telegram 连接，不要创建下载任务。
+请按 https://github.com/samyeei/samyeei-fetch 的 README 在我的 NAS 上用 Docker Compose 部署，保留已有配置和数据，让我选择 AI 助手或关闭 AI，引导我在本机填写缺失的凭据，不要在聊天中索要或显示密钥，启动后验证 Telegram 连接，不要创建下载任务。
 ```
 
 首次安装只需 Bot Token 和本人的 Telegram 数字 ID 就能测试菜单，下载服务可按需配置。
@@ -29,6 +29,7 @@
 | `/movie 大雄兔 2008 1080p` | 先用 IMDb 查英文名和年份，再查 PirateBay。同名时先选片，再选资源 |
 | `/movie Big Buck Bunny 2008` | 按英文关键词搜索，显示文件大小和做种人数 |
 | `/code ABC-123` | 仅开启番号功能后可用。用 JavBus 核对演员，优先列出 MissAV，按首位演员归档 |
+| `/agent` | 查看、切换或关闭 AI 助手，选择会在重启后保留 |
 | `/status` · `/cancel` | 查看最近任务，或取消尚未提交的选择。已启动的任务不受影响 |
 
 每页 5 个选项。点击按钮或回复序号才会下载。列表 10 分钟后失效，重新搜索会替换上一份列表。下载失败后由你重新选源。
@@ -84,17 +85,34 @@ docker compose up -d --build
 
 所有选项都在 [.env.example](.env.example)。留空的服务可稍后再配。包含空格、美元符号或井号的密码建议用单引号包裹。
 
-### AI 可选
+### 切换 AI 助手
 
-支持 OpenAI 兼容的 Chat Completions 接口。把下列值换成服务商提供的地址、密钥和模型名。程序会追加 `/chat/completions`。
+在 Telegram 私聊里发送 **`/agent`**，点选已配置的助手，或发送 `/agent 2` 切换到第二个。用 `/agent off` 关闭 AI，`/agent 1` 切回第一个。切换即时生效，保留当前选版列表和下载任务，重启后仍记得你的选择。
+
+**已有用户**更新代码并重建容器后，原配置就是助手 1，无需更改。可在 NAS 的 `.env` 中新增助手 2 至 9。每个助手独立配置，未设置密钥时不会借用其他助手的密钥。以下示例需要换成自己的地址、模型名和密钥。
 
 ```dotenv
+AI_NAME=日常助手
+AI_PROTOCOL=openai
 AI_BASE_URL=https://api.minimax.cn/v1
 AI_API_KEY=
 AI_MODEL=
+
+AI_2_NAME=备用助手
+AI_2_PROTOCOL=anthropic
+AI_2_BASE_URL=https://api.anthropic.com/v1
+AI_2_API_KEY=
+AI_2_MODEL=
 ```
 
-不填也能用菜单、命令和中文片名查询。启用后，无法用本地规则解析的消息、需要辨别的中文电影名和 IMDb 候选可能会发送给模型，可能产生费用。模型不能直接提交下载。
+| 接口类型 | AI_PROTOCOL | 程序自动追加的路径 |
+| --- | --- | --- |
+| OpenAI 兼容的 Chat Completions 服务、本地模型或 Agent 网关 | `openai`（默认） | `/chat/completions` |
+| Anthropic 兼容的 Messages 服务 | `anthropic` | `/messages` |
+
+填写基础地址和模型名后，助手才会出现在列表中。新增、修改配置后运行 `docker compose up -d --build --force-recreate`。切换已有助手无须重建。Telegram 只接受预设编号，不接收地址和密钥。使用自建 Agent 时，请提供兼容上述协议的文本接口，关闭外部工具执行权限。
+
+未配置或关闭 AI 时，菜单、命令和中文片名查询仍可用。启用后，所选服务可能收到本地规则无法解析的消息，以及需要辨别的中文片名和 IMDb 候选，可能产生费用。服务不可用时不会自动把消息转发给其他助手。下载仍需你选定版本。
 
 ### 电子书
 
