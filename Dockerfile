@@ -9,7 +9,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certifi
     && pnpm install --ignore-scripts --frozen-lockfile \
     && pnpm run build
 RUN curl -fsSL --retry 3 https://raw.githubusercontent.com/net900/missav-batch-downloader/a53ed83a11ff18f655ba570c5df51a3d7a91ffe4/batch_m3u8.py -o /tmp/batch_m3u8.py \
-    && echo '5c464c07b032218d2cf8e15ac9fca14865f40cd92bc94a42bbecec872306c725  /tmp/batch_m3u8.py' | sha256sum -c -
+    && echo '9b1d14fcf5c96ebc985fe7df42327dfc13f631353a8c359f4b2e0f163f485578  /tmp/batch_m3u8.py' | sha256sum -c -
 RUN case "$(dpkg --print-architecture)" in \
     amd64) arch=x86_64; hash=3c1c4ad542fa09bc920b556da97df2326d568b4533082e0fc32592a0347f49ca ;; \
     arm64) arch=arm64; hash=3716df7a56975423e835e36242c7f7a2e5def7939422d6c97e929130d8948a96 ;; \
