@@ -1,8 +1,27 @@
-# samyeei-fetch
+![samyeei-fetch · Telegram 与 NAS 下载助手](docs/images/banner.png)
 
 [![Docker smoke test](https://github.com/samyeei/samyeei-fetch/actions/workflows/check.yml/badge.svg)](https://github.com/samyeei/samyeei-fetch/actions/workflows/check.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-76edbc)](LICENSE)
 
-在 Telegram 私聊里选版本，让 NAS 完成下载。机器人和可选的 MissAV 下载进程运行在**一个容器**里，BT 任务交给已有的 Transmission。无需公网 IP、域名或入站端口。
+**在 Telegram 里选版本，让 NAS 完成下载。** 电子书可以直接发回私聊，电影交给已有的 Transmission。机器人和可选的 MissAV 下载进程共用一个容器，无需公网 IP、域名或入站端口。
+
+[手动安装](#快速开始) · [配置服务](#配置服务) · [环境变量模板](.env.example) · [隐私与维护](#隐私维护与测试)
+
+## 让 AI Agent 一句话安装
+
+把下面这句话复制给能操作你 NAS 的 Codex、Claude Code 等 AI Agent。
+
+```text
+请按 https://github.com/samyeei/samyeei-fetch 的 README 在我的 NAS 上用 Docker Compose 部署，保留已有配置和数据，引导我在本机填写缺失的凭据，不要在聊天中索要或显示密钥，启动后验证 Telegram 连接，不要创建下载任务。
+```
+
+首次安装只需 Bot Token 和本人的 Telegram 数字 ID 就能测试菜单，下载服务可按需配置。
+
+## 在 Telegram 里使用
+
+![电子书操作示意图：发送 /book 红楼梦，选择版本，在私聊中接收 EPUB 附件](docs/images/telegram-books.png)
+
+*图为操作示意，实际版本和文件名以搜索结果为准。*
 
 | 在聊天里输入 | 机器人会做什么 |
 | --- | --- |
