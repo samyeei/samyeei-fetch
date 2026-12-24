@@ -29,6 +29,7 @@ COPY --from=parser /jav/node_modules /jav/node_modules
 COPY --from=parser /jav/package.json /jav/
 COPY app/lookup.mjs /jav/
 WORKDIR /app
+COPY LICENSE NOTICE /app/
 COPY --from=parser /tmp/batch_m3u8.py ./
 COPY app/*.py ./
 ENV HOME=/data PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 NODE_ENV=production JAVBUS_SKIP_PROBE=1

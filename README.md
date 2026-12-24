@@ -1,7 +1,9 @@
 ![samyeei-fetch · Telegram 与 NAS 下载助手](docs/images/banner.png)
 
 [![Docker smoke test](https://github.com/samyeei/samyeei-fetch/actions/workflows/check.yml/badge.svg)](https://github.com/samyeei/samyeei-fetch/actions/workflows/check.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-76edbc)](LICENSE)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-Noncommercial-ff9848)](LICENSE)
+
+> **仅限非商业用途，禁止商用。** 本项目源码公开，使用、修改和分发须遵守 [PolyForm Noncommercial 1.0.0](LICENSE)。
 
 **在 Telegram 里选版本，让 NAS 完成下载。** 电子书可以直接发回私聊，电影交给已有的 Transmission。机器人和可选的 MissAV 下载进程共用一个容器，无需公网 IP、域名或入站端口。
 
@@ -12,7 +14,7 @@
 把下面这句话复制给任意有权操作你 NAS 的 AI Agent。安装工具和机器人使用的 AI 助手可以分别选择，之后也能独立更换。
 
 ```text
-请按 https://github.com/samyeei/samyeei-fetch 的 README 在我的 NAS 上用 Docker Compose 部署，保留已有配置和数据，让我选择 AI 助手或关闭 AI，引导我在本机填写缺失的凭据，不要在聊天中索要或显示密钥，启动后验证 Telegram 连接，不要创建下载任务。
+请仅为非商业用途，按 https://github.com/samyeei/samyeei-fetch 的 README 在我的 NAS 上用 Docker Compose 部署，保留已有配置和数据，让我选择 AI 助手或关闭 AI，引导我在本机填写缺失的凭据，不要在聊天中索要或显示密钥，启动后验证 Telegram 连接，不要创建下载任务。
 ```
 
 首次安装只需 Bot Token 和本人的 Telegram 数字 ID 就能测试菜单，下载服务可按需配置。
@@ -149,6 +151,12 @@ TRANSMISSION_LIBRARY_DIR=/downloads/videos
 - 升级前备份卷与配置。更新用 `git pull --ff-only && docker compose up -d --build`。切换目录不会自动迁移卷内旧文件。
 - 测试命令为 `docker compose run --rm --no-deps -v "$PWD/tests:/tests:ro" fetch python -m unittest discover -s /tests -v`。测试用模拟消息和本地生成的测试视频，不提交真实任务。
 
-## 依赖与许可
+## 许可与第三方依赖
 
-本仓库原创代码采用 [MIT](LICENSE)。构建时获取 [heartleo/zlib](https://github.com/heartleo/zlib)、[ovnrain/javbus-api](https://github.com/ovnrain/javbus-api) 和 [net900/missav-batch-downloader](https://github.com/net900/missav-batch-downloader)，固定版本或提交并核对 SHA-256。另使用 FFmpeg、Python、HTTPX 和 Node.js。第三方项目保留各自权利，MIT 许可仅适用于本仓库原创部分。仓库不附带第三方下载器源码、预构建镜像、账号或媒体文件。
+Required Notice: Copyright (c) 2026 samyeei
+
+本项目原创部分采用 [PolyForm Noncommercial License 1.0.0](LICENSE)。可以用于个人学习、非商业研究和家庭自用，也可以按许可修改和分享。**禁止商业使用**，例如付费代部署、出售打包版本、提供收费托管服务或集成到商业产品中。分发时请附上许可全文或[官方链接](https://polyformproject.org/licenses/noncommercial/1.0.0)，并保留上面的版权声明。
+
+本次变更不追溯修改此前按 MIT 发布的版本。[最后一个 MIT 版本](https://github.com/samyeei/samyeei-fetch/blob/1a815a4cfafe1600c24e2ba3fd1c04af7fb767d4/LICENSE)及其此前的 MIT 版本仍适用原条款。
+
+构建时获取 [heartleo/zlib](https://github.com/heartleo/zlib)、[ovnrain/javbus-api](https://github.com/ovnrain/javbus-api) 和 [net900/missav-batch-downloader](https://github.com/net900/missav-batch-downloader)，固定版本或提交并核对 SHA-256。另使用 FFmpeg、Python、HTTPX 和 Node.js。第三方依赖各自的许可和使用条件保持不变。仓库不附带第三方下载器源码、预构建镜像、账号或媒体文件。

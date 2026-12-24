@@ -3,3 +3,5 @@
 !app/
 !app/*.py
 !app/lookup.mjs
+!LICENSE
+!NOTICE
