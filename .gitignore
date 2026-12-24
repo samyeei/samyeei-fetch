@@ -1,0 +1,17 @@
+.env*
+!.env.example
+__pycache__/
+*.py[cod]
+*.log
+*.json
+*.pem
+*.job
+*.sealed
+*.zip
+*.tar*
+.venv/
+data/
+books/
+library/
+queue/
+.ruff_cache/

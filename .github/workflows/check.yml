@@ -1,0 +1,17 @@
+name: Docker smoke test
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cp .env.example .env
+          docker compose config --quiet
+          docker compose build
+          docker compose run --rm --no-deps -v "$PWD/tests:/tests:ro" fetch python -m unittest discover -s /tests -v

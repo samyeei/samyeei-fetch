@@ -1,0 +1,117 @@
+# samyeei-fetch
+
+[![Docker smoke test](https://github.com/samyeei/samyeei-fetch/actions/workflows/check.yml/badge.svg)](https://github.com/samyeei/samyeei-fetch/actions/workflows/check.yml)
+
+在 Telegram 私聊里选版本，让 NAS 完成下载。机器人和可选的 MissAV 下载进程运行在**一个容器**里，BT 任务交给已有的 Transmission。无需公网 IP、域名或入站端口。
+
+| 在聊天里输入 | 机器人会做什么 |
+| --- | --- |
+| `/book 红楼梦` | 列出 EPUB 的作者、出版社、年份和大小。选定后检查文件结构，在 NAS 留存并尝试发送附件 |
+| `/movie 大雄兔 2008 1080p` | 先用 IMDb 查英文名和年份，再查 PirateBay。同名时先选片，再选资源 |
+| `/movie Big Buck Bunny 2008` | 按英文关键词搜索，显示文件大小和做种人数 |
+| `/code ABC-123` | 仅开启番号功能后可用。用 JavBus 核对演员，优先列出 MissAV，按首位演员归档 |
+| `/status` · `/cancel` | 查看最近任务，或取消尚未提交的选择。已启动的任务不受影响 |
+
+每页 5 个选项。点击按钮或回复序号才会下载。列表 10 分钟后失效，重新搜索会替换上一份列表。下载失败后由你重新选源。
+
+## 快速开始
+
+在能访问 GitHub、Docker Hub、软件包源和 Telegram 的 Linux 主机上安装 Docker 和 Compose v2。构建脚本提供 amd64 和 arm64 分支，CI 在 amd64 上运行。首次部署需要本机构建镜像。
+
+```sh
+git clone https://github.com/samyeei/samyeei-fetch.git
+cd samyeei-fetch
+cp -n .env.example .env
+chmod 600 .env
+nano .env
+```
+
+先填写两项即可测试菜单。要实际下载，请同时配置对应服务。
+
+- `BOT_TOKEN` 来自 Telegram 的 [@BotFather](https://t.me/BotFather)。用 `/newbot` 创建专用机器人。一个 Token 只能由一个轮询实例使用。
+- `TELEGRAM_USER_ID` 是你本人的数字 ID，不能填机器人 ID、手机号或 @用户名。若不知道，先给新机器人私聊发送 `/start`，在启动服务前运行下方可选命令，从最近消息中辨认自己的 ID。
+
+<details>
+<summary>在本机查看刚给新机器人发过消息的用户 ID</summary>
+
+需要本机 Python 3。按提示输入 Bot Token，输入时不回显。命令仅查询 Telegram，不自动绑定。不要在他人主机上运行。
+
+```sh
+python3 - <<'PY'
+import getpass, json, urllib.request
+token = getpass.getpass("Bot Token: ")
+try:
+    with urllib.request.urlopen("https://api.telegram.org/bot"+token+"/getUpdates",timeout=15) as f:
+        for row in json.load(f)["result"]:
+            m = row.get("message", {})
+            if m.get("chat", {}).get("type") == "private":
+                print(m["from"]["id"], m["from"].get("username", ""))
+except Exception:
+    print("请检查 Token、网络和 webhook 设置")
+PY
+```
+
+</details>
+
+保存配置后，一条命令启动。
+
+```sh
+docker compose up -d --build
+```
+
+运行 `docker compose logs --tail=30 fetch`，看到 `polling` 后去私聊发送 `/start`。若出现 `webhook-conflict`，请先解除已有 webhook 或换用新的机器人。修改配置后运行 `docker compose up -d --force-recreate`。
+
+## 配置服务
+
+所有选项都在 [.env.example](.env.example)。留空的服务可稍后再配。包含空格、美元符号或井号的密码建议用单引号包裹。
+
+### AI 可选
+
+支持 OpenAI 兼容的 Chat Completions 接口。把下列值换成服务商提供的地址、密钥和模型名。程序会追加 `/chat/completions`。
+
+```dotenv
+AI_BASE_URL=https://api.minimax.cn/v1
+AI_API_KEY=
+AI_MODEL=
+```
+
+不填也能用菜单、命令和中文片名查询。启用后，无法用本地规则解析的消息、需要辨别的中文电影名和 IMDb 候选可能会发送给模型，可能产生费用。模型不能直接提交下载。
+
+### 电子书
+
+推荐先启动容器，再运行 `docker compose exec fetch zlib login`，按提示选择可信域名并登录。会话保存在 `state` 卷。也可以填写 `ZLIB_DOMAIN`、`ZLIB_EMAIL`、`ZLIB_PASSWORD`，首次搜书且没有会话时自动登录。只向你核实过的域名提供凭据。自动登录会短暂把密码放进 CLI 参数中，登录成功后可清空邮箱及密码并重建容器。登录失效时用交互命令重新登录。
+
+文件保存在 `/books`。大于 50 MiB 或 Telegram 发送失败时，机器人提示在 NAS 上读取。选中已存在的同名同 ID 文件会尝试重发。
+
+### 电影与 Transmission
+
+填写 `TRANSMISSION_URL`，例如 `http://nas.local:9091/transmission/rpc`。按需填写 `TRANSMISSION_USERNAME` 和 `TRANSMISSION_PASSWORD`。用容器能访问的主机名或地址。容器中的 localhost 指向它自己。请在可信网络内使用 RPC，跨网络用 HTTPS。
+
+电影沿用 Transmission 默认下载目录。只有选择版本后才提交磁力链接。文件列表不可用或发现部分可执行附件时会停止提交，文件名过滤不保证内容安全。
+
+### 自定义目录与可选番号功能
+
+默认使用 Docker 命名卷。群晖用户可在 File Station 中先建好目录，让 UID/GID 1000 有读写权限，再填入 NAS 上的绝对路径。例如：
+
+```dotenv
+BOOKS_DIR=/srv/media/books
+LIBRARY_DIR=/srv/media/videos
+ENABLE_MISSAV=true
+TRANSMISSION_LIBRARY_DIR=/downloads/videos
+```
+
+- `LIBRARY_DIR` 挂到本容器的 `/library`，直下成品为 `演员/番号.mp4`。直下需要 JavBus 元数据，支持未加密的完整 HLS 播放列表，合并后检查时长及首帧。
+- `TRANSMISSION_LIBRARY_DIR` 是同一目录在 **Transmission 进程中** 的绝对路径。上例假设 Transmission 把 `/srv/media` 挂在 `/downloads`。若 Transmission 裸机运行，通常填与 `LIBRARY_DIR` 相同的值。留空则隐藏番号 BT 版本，直下仍可使用。
+- 仅限成年人按当地法律使用。只下载有权获取和保存的内容。第三方站点的可用性、授权和使用条款由各站点决定。
+
+## 隐私、维护与测试
+
+- 仅响应指定账号的私聊。使用 Telegram 长轮询，无需映射端口。不要把密码发到聊天中。
+- 管理员可读取环境变量和卷。不要分享 `.env`、`docker inspect`、展开后的 Compose 配置、登录会话或任务卷。日志仅记录阶段和错误类型。Telegram 会接收消息与发送的 EPUB，各查询会访问对应站点，BT 会向对等方暴露网络地址。
+- `state` 卷包含登录态、选择列表、任务和队列。一个实例供一位用户使用，换人请另建独立项目及卷。容器合并后两个进程共享文件权限，仅在可信主机使用。停机使用 `docker compose down`，不要加 `-v`，否则可能删除卷内文件。
+- 升级前备份卷与配置。更新用 `git pull --ff-only && docker compose up -d --build`。切换目录不会自动迁移卷内旧文件。
+- 测试命令为 `docker compose run --rm --no-deps -v "$PWD/tests:/tests:ro" fetch python -m unittest discover -s /tests -v`。测试用模拟消息和本地生成的测试视频，不提交真实任务。
+
+## 依赖与许可
+
+本仓库原创代码采用 [MIT](LICENSE)。构建时获取 [heartleo/zlib](https://github.com/heartleo/zlib)、[ovnrain/javbus-api](https://github.com/ovnrain/javbus-api) 和 [net900/missav-batch-downloader](https://github.com/net900/missav-batch-downloader)，固定版本或提交并核对 SHA-256。另使用 FFmpeg、Python、HTTPX 和 Node.js。第三方项目保留各自权利，MIT 许可仅适用于本仓库原创部分。仓库不附带第三方下载器源码、预构建镜像、账号或媒体文件。
