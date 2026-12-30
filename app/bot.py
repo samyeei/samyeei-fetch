@@ -1,7 +1,7 @@
 import json
 import re
 import secrets
-import subprocess
+import book_client
 import tempfile
 import time
 import unicodedata
@@ -21,7 +21,6 @@ from core import (
     ROOT,
     URL,
     Q,
-    child_env,
     config,
     event,
     folder,
@@ -270,12 +269,7 @@ def intent(s):
 
 
 def zcmd(*args):
-    p = subprocess.run(
-        ["zlib", *args, "--json"], env=child_env(), capture_output=True, timeout=180
-    )
-    if p.returncode:
-        raise RuntimeError("Zlib unavailable")
-    return json.loads(p.stdout)
+    return book_client.execute(*args, log=event)
 
 
 def books(q):
@@ -867,6 +861,9 @@ def callback(c):
         pass
     try:
         result = choose(a[2], a[1])
+    except book_client.BookError as e:
+        event(stage="book-error", reason=type(e).__name__)
+        result = str(e)
     except Exception as e:
         event(stage="selection-error", reason=type(e).__name__)
         result = "操作未能完成，请检查 /status。错误类型 " + type(e).__name__
@@ -944,6 +941,9 @@ def receive(m):
         return send("请勿在聊天中发送凭据。")
     try:
         result = dispatch(text)
+    except book_client.BookError as e:
+        event(stage="book-error", reason=type(e).__name__)
+        result = str(e)
     except Exception as e:
         event(stage="request-failed", reason=type(e).__name__)
         result = (

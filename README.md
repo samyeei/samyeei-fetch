@@ -120,6 +120,11 @@ AI_2_MODEL=
 
 推荐先启动容器，再运行 `docker compose exec fetch zlib login`，按提示选择可信域名并登录。会话保存在 `state` 卷。也可以填写 `ZLIB_DOMAIN`、`ZLIB_EMAIL`、`ZLIB_PASSWORD`，首次搜书且没有会话时自动登录。只向你核实过的域名提供凭据。自动登录会短暂把密码放进 CLI 参数中，登录成功后可清空邮箱及密码并重建容器。登录失效时用交互命令重新登录。
 
+搜书遇到网络错误或超时，机器人会运行 `zlib doctor`，仅从检查通过且最终地址与检测地址一致的 `z-lib.by`、`z-library.ec`、`z-library.website`、`z-lib.gd` 中最多尝试两个备用域名。备用域名会收到现有登录会话和查询内容。切换成功后在内存中优先使用该域名 30 分钟，不改登录文件。下载前先用 `profile` 检查连接，传输中断不会自动重复下载。登录失败、额度错误和空结果不会触发换站。
+
+如需限定会话只在原站使用，在 `.env` 设置 `ZLIB_AUTO_FAILOVER=false` 并重建容器。显式设置列表外的 `ZLIB_DOMAIN` 时也会关闭切换。使用私人镜像登录且没有设置 `ZLIB_DOMAIN` 时，请主动关闭此功能。
+
+
 文件保存在 `/books`。大于 50 MiB 或 Telegram 发送失败时，机器人提示在 NAS 上读取。选中已存在的同名同 ID 文件会尝试重发。
 
 ### 电影与 Transmission
